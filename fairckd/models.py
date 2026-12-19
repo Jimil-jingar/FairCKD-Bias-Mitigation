@@ -13,8 +13,18 @@ from . import SEED
 
 MODEL_NAMES = ["Logistic Regression", "Decision Tree", "Random Forest", "SVM", "KNN", "Naive Bayes", "XGBoost"]
 
+# extra classifiers registered by other modules (upgrade-10: stacking ensemble, Optuna-tuned XGBoost);
+# once registered they work with every mitigation method through make_classifier
+CUSTOM = {}
+
+
+def register_classifier(name: str, factory):
+    CUSTOM[name] = factory
+
 
 def make_classifier(name: str):
+    if name in CUSTOM:
+        return CUSTOM[name]()
     if name == "Logistic Regression":
         return LogisticRegression(max_iter=2000, random_state=SEED)
     if name == "Decision Tree":
