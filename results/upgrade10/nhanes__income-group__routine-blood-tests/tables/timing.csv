@@ -1,0 +1,5 @@
+Model,"Training time, all patients (s)",Prediction per patient (ms),Prediction + SHAP per patient (ms)
+XGBoost (no mitigation),0.83,5.46,55.47
+XGBoost + Reweighing,0.8,7.06,51.48
+XGBoost + Exponentiated Gradient (EOdds),18.48,7.1,26.69
+FairCKD (tuned XGBoost + RW + group thresholds),31.84,5.38,47.78

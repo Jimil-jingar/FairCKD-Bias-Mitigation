@@ -10,4 +10,5 @@ httpx>=0.27          # (0.29)  API tests (FastAPI TestClient)
 nbformat>=5.9        # notebooks
 nbclient>=0.10       # run notebooks headless
 ipykernel>=6.29
+imbalanced-learn>=0.12  # SMOTE (mitigation, notebook 01)
 # Optional, only for PostgreSQL:  psycopg[binary]>=3.1

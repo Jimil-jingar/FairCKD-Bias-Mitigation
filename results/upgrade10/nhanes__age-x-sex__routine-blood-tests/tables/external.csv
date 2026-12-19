@@ -1,0 +1,5 @@
+Model,Balanced acc.,Accuracy,Recall,AUC,EOpp diff,EOdds diff,DP diff,TPR [60+ Female],TPR [60+ Male],TPR [<60 Female],TPR [<60 Male]
+XGBoost (no mitigation),0.731,0.7884,0.6416,0.8046,0.4982,0.4982,0.4396,0.7679,0.776,0.2778,0.4123
+XGBoost + Reweighing,0.6907,0.7911,0.5341,0.748,0.074,0.074,0.1013,0.5387,0.5574,0.4833,0.5263
+XGBoost + Exponentiated Gradient (EOdds),0.6861,0.8132,0.488,0.7357,0.1119,0.1119,0.1042,0.5119,0.5082,0.4,0.4912
+FairCKD (tuned XGBoost + RW + group thresholds),0.6573,0.7401,0.5281,0.7623,0.1635,0.2218,0.1512,0.503,0.4754,0.6389,0.5965

@@ -1,0 +1,7 @@
+Group,Patients,"A right, B wrong (b)","A wrong, B right (c)",Discordant,Chi2 (cont. corr.),p (chi2),p (exact),Patients_set
+Elderly (>=60),151,0,3,3,1.3333333333333333,0.24821307898992026,0.25,all patients
+Non-elderly (<60),240,5,15,20,4.05,0.04417134490844271,0.04138946533203125,all patients
+All,391,5,18,23,6.260869565217392,0.012343360353455044,0.010622024536132812,all patients
+Elderly (>=60),118,0,1,1,0.0,1.0,1.0,CKD patients only
+Non-elderly (<60),124,2,11,13,4.923076923076923,0.026500280602491884,0.0224609375,CKD patients only
+All,242,2,12,14,5.785714285714286,0.016156931261181322,0.012939453125,CKD patients only

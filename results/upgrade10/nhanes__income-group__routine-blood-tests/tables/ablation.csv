@@ -1,0 +1,11 @@
+Variant,Model,Method,Balanced acc.,Accuracy,Recall,AUC,EOpp diff,EOdds diff,DP diff,Train s / fold,Δ Bal. acc. vs full,Δ EOdds vs full
+FairCKD (full),XGBoost (Optuna-tuned),Reweighing + group thresholds,0.7404,0.7663,0.6989,0.8033,0.0059,0.0793,0.066,63.5689,0.0,0.0
+w/o Optuna tuning,XGBoost,Reweighing + group thresholds,0.7377,0.7733,0.6808,0.802,0.0259,0.0611,0.0474,6.4558,-0.0027,-0.0182
+w/o Reweighing,XGBoost (Optuna-tuned),Group thresholds (deterministic),0.7391,0.771,0.688,0.8042,0.0018,0.0737,0.0622,48.318,-0.0013,-0.0057
+w/o Group thresholds,XGBoost (Optuna-tuned),Reweighing (pre-processing),0.7386,0.7665,0.6941,0.8033,0.1197,0.1197,0.0304,53.4204,-0.0017,0.0403
+w/o All mitigation (tuned XGBoost),XGBoost (Optuna-tuned),Baseline,0.738,0.7708,0.6856,0.8042,0.0961,0.0961,0.0263,41.8939,-0.0023,0.0167
+Unfair baseline (XGBoost),XGBoost,Baseline,0.7389,0.776,0.6796,0.8025,0.0759,0.0759,0.019,1.1338,-0.0014,-0.0034
+Stacking + RW + group thresholds,Stacking ensemble,Reweighing + group thresholds,0.7434,0.7985,0.6554,0.8117,0.0068,0.0499,0.042,1516.2212,0.0031,-0.0294
+Stacking ensemble (no mitigation),Stacking ensemble,Baseline,0.7452,0.7998,0.6578,0.8112,0.0793,0.0793,0.025,13.2651,0.0048,-0.0001
+XGBoost + Exp. Gradient,XGBoost,Exponentiated Gradient (in-processing),0.7342,0.7932,0.6397,0.7419,0.0878,0.0878,0.0345,17.6237,-0.0062,0.0084
+XGBoost + Threshold Opt. (randomised),XGBoost,Threshold Optimizer (post-processing),0.7086,0.7676,0.6143,,0.0233,0.0233,0.0191,4.0624,-0.0317,-0.0561

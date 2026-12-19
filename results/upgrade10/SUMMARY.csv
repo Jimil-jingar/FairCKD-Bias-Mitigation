@@ -1,0 +1,9 @@
+Experiment,Unfair baseline (XGBoost): bal.acc,Unfair baseline (XGBoost): EOdds,FairCKD (full): bal.acc,FairCKD (full): EOdds,2021-23 FairCKD bal.acc,2021-23 FairCKD EOdds
+nhanes__age-group__routine-blood-tests,0.738,0.521,0.648,0.104,0.656,0.124
+nhanes__age-x-race__routine-blood-tests,0.728,0.585,0.639,0.211,0.656,0.268
+nhanes__age-x-sex__routine-blood-tests,0.73,0.595,0.648,0.156,0.657,0.222
+nhanes__income-group__routine-blood-tests,0.739,0.076,0.74,0.079,0.737,0.154
+nhanes__race-ethnicity__routine-blood-tests,0.732,0.279,0.718,0.145,0.728,0.117
+nhanes__sex__routine-blood-tests,0.736,0.08,0.739,0.059,0.735,0.055
+uci__age-group__full-clinical-panel,0.989,0.017,0.987,0.017,,
+uci__age-group__primary-care-screening,0.894,0.06,0.925,0.086,,
