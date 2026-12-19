@@ -29,6 +29,7 @@ nav = st.navigation({
     ],
     "Clinic": [
         st.Page(V / "patient_diagnosis.py", title="Patient diagnosis", icon=":material/stethoscope:"),
+        st.Page(V / "fair_vs_unfair.py", title="Fair vs unfair", icon=":material/compare:"),
         st.Page(V / "reports.py", title="Reports", icon=":material/description:"),
     ],
 })

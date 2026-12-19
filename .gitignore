@@ -19,3 +19,5 @@ Thumbs.db
 .vscode/
 .idea/
 data/nhanes_2021/
+data/fairckd.db
+results/upgrade10/logs/

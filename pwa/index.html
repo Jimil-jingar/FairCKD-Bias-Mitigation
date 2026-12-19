@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FairCKD: chronic kidney disease risk from routine tests, unfair vs fairness-aware model side by side.">
+  <meta name="theme-color" content="#0F766E">
+  <title>FairCKD - fair vs unfair CKD screening</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="" width="36" height="36">
+  <div><h1>FairCKD</h1><p>Same patient, two models: unfair vs fairness-aware</p></div>
+</header>
+<main>
+  <section class="card" aria-labelledby="cfg-h">
+    <h2 id="cfg-h">Setting</h2>
+    <div class="row">
+      <label>Dataset / feature set
+        <select id="config"></select></label>
+      <label>Fair for (sensitive attribute)
+        <select id="attribute"></select></label>
+      <label>Patient group (optional)
+        <input id="group" placeholder="inferred from age / sex if empty"></label>
+    </div>
+    <div class="row">
+      <button type="button" id="ex-healthy" class="ghost">Load median values</button>
+      <label class="inline">Patient ID <input id="pid" placeholder="optional"></label>
+    </div>
+  </section>
+  <form id="patient" class="card" aria-labelledby="pt-h">
+    <h2 id="pt-h">Patient values <small>(leave empty if not measured)</small></h2>
+    <div id="fields" class="grid"></div>
+    <button type="submit" id="go">Compare models</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+  <section id="results" class="compare" hidden>
+    <article class="card" id="unfair"></article>
+    <article class="card" id="fair"></article>
+  </section>
+  <p class="note">Research prototype, not a medical device. Results must be confirmed by a clinician
+    (eGFR and urine albumin-to-creatinine ratio).</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
