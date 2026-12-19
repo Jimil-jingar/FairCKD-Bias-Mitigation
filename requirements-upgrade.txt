@@ -1,0 +1,13 @@
+# FairCKD upgrade-10: extra packages for the API, database, tuning and notebooks.
+# Install everything with:   python -m pip install -r requirements-upgrade.txt
+-r requirements.txt
+scipy>=1.11          # (1.18)  McNemar exact test, statistics
+optuna>=3.6          # (5.1)   hyper-parameter tuning
+fastapi>=0.110       # (0.168) REST API
+uvicorn>=0.29        # (0.58)  API server
+sqlalchemy>=2.0      # (2.1)   prediction database (SQLite by default, PostgreSQL via DATABASE_URL)
+httpx>=0.27          # (0.29)  API tests (FastAPI TestClient)
+nbformat>=5.9        # notebooks
+nbclient>=0.10       # run notebooks headless
+ipykernel>=6.29
+# Optional, only for PostgreSQL:  psycopg[binary]>=3.1
