@@ -151,6 +151,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
       <a href="#problem">Problem</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
+      <a href="#fairckd">FairCKD model</a>
+      <a href="#system">System</a>
       <a href="#app">App</a>
       <a href="https://github.com/jimil-jingar/FairCKD-Bias-Mitigation">Code</a>
       <a class="btn btn-primary btn-sm" href="https://fairckd.streamlit.app/">Open Live App</a>
@@ -259,6 +261,57 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
       <img src="site/09_shap_summary.jpg" alt="SHAP summary plot showing which features drive CKD predictions" loading="lazy">
       <figcaption>SHAP explanation: which patient features drive the model's CKD predictions. LIME agrees with SHAP on about 3 of the top 5 features per patient.</figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="fairckd" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="eyebrow">Proposed model · new</div>
+    <h2>FairCKD: tuned XGBoost + Reweighing + fixed group thresholds</h2>
+    <p class="lead">Each patient group gets its own fixed decision threshold, learned on out-of-fold training scores, so that every group's CKD patients are detected at the same rate. Unlike randomised post-processing, the same patient always gets the same answer. Hyper-parameters are tuned with Optuna inside the training folds only (nested cross-validation), and the model is tested on <b>NHANES 2021-23</b>, a later survey it never saw, after applying the CDC assay-bridging equations.</p>
+    <figure class="figure" style="max-width:900px;margin-left:auto;margin-right:auto"><img src="site/u10_framework.jpg" alt="FairCKD framework in eight stages from data to deployment" loading="lazy"><figcaption>The eight stages. Red: the fairness layer.</figcaption></figure>
+    <div class="tbl" style="margin-top:26px">
+      <table>
+        <thead><tr><th>NHANES, patient groups</th><th class="r">Unfair gap</th><th class="r">FairCKD gap</th><th class="r">Unfair bal. acc.</th><th class="r">FairCKD bal. acc.</th><th class="r">2021-23 unfair gap</th><th class="r">2021-23 FairCKD gap</th></tr></thead>
+        <tbody>
+          <tr><td>Race/ethnicity</td><td class="r">0.279</td><td class="r"><b>0.145</b></td><td class="r">0.732</td><td class="r">0.718</td><td class="r">0.131</td><td class="r"><b>0.117</b></td></tr>
+          <tr><td>Sex</td><td class="r">0.080</td><td class="r"><b>0.059</b></td><td class="r">0.736</td><td class="r">0.739</td><td class="r">0.093</td><td class="r"><b>0.055</b></td></tr>
+          <tr><td>Age group</td><td class="r">0.521</td><td class="r"><b>0.104</b></td><td class="r">0.738</td><td class="r">0.648</td><td class="r">0.442</td><td class="r"><b>0.124</b></td></tr>
+          <tr><td>Age × Sex</td><td class="r">0.595</td><td class="r"><b>0.156</b></td><td class="r">0.730</td><td class="r">0.648</td><td class="r">0.498</td><td class="r"><b>0.222</b></td></tr>
+          <tr><td>Age × Race</td><td class="r">0.585</td><td class="r"><b>0.211</b></td><td class="r">0.728</td><td class="r">0.639</td><td class="r">0.538</td><td class="r"><b>0.268</b></td></tr>
+          <tr><td>Income group</td><td class="r">0.076</td><td class="r">0.079</td><td class="r">0.739</td><td class="r">0.740</td><td class="r">0.059</td><td class="r">0.154</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Gap = Equalized Odds difference (lower is fairer). Cross-validation on NHANES 2017-18 (5,063 adults), then external test on NHANES 2021-23 (5,552 adults). Preliminary: one CV repeat; the final run uses five. For age-based groups the gap falls sharply but balanced accuracy drops by about 9 points, because CKD is far more common in older adults: a fairness-accuracy trade-off, reported as such. For income, where the gap was already small, FairCKD brings no gain.</p>
+    <div class="two" style="margin-top:22px">
+      <figure class="figure"><img src="site/u10_fairckd_vs_unfair.jpg" alt="Bar charts comparing unfair and FairCKD models on fairness gap and balanced accuracy, in cross-validation and on NHANES 2021-23" loading="lazy"><figcaption>Unfair vs FairCKD, in cross-validation and on the 2021-23 cohort.</figcaption></figure>
+      <figure class="figure"><img src="site/u10_ablation.jpg" alt="Ablation chart showing the effect of removing each FairCKD component" loading="lazy"><figcaption>Ablation (race/ethnicity): what each component contributes.</figcaption></figure>
+      <figure class="figure"><img src="site/u10_roc_by_group.jpg" alt="ROC curves for each race/ethnicity group" loading="lazy"><figcaption>ROC curve per group with AUC and 95% bootstrap confidence intervals.</figcaption></figure>
+      <figure class="figure"><img src="site/u10_decision_curve.jpg" alt="Decision curve showing net benefit of unfair and FairCKD models on NHANES 2021-23" loading="lazy"><figcaption>Decision curve on 2021-23: FairCKD keeps the clinical net benefit of the unfair model.</figcaption></figure>
+    </div>
+    <p class="note">Statistics: nested CV, bootstrap 95% CIs, McNemar test per group (FairCKD vs unfair, same patients), group-wise confusion matrices and error analysis, training and prediction time. All in <code>notebooks/04_evaluation</code> and <code>05_SHAP_ablation</code>.</p>
+  </div>
+</section>
+
+<section id="system">
+  <div class="wrap">
+    <div class="eyebrow">Implementation</div>
+    <h2>From notebook to a working system</h2>
+    <p class="lead">Five research notebooks (EDA, baselines, proposed model, evaluation, SHAP and ablation) document every step. The same saved models are served by a FastAPI backend that stores each prediction in a database, used by the Streamlit app and an installable PWA. One file, <code>start.bat</code>, starts the database, API and app together. 100+ automated tests, Postman, JMeter and Lighthouse checks and GitHub CI.</p>
+    <div class="stages" style="margin-bottom:26px">
+      <div class="stage"><b>1</b>Notebooks<span>01-05, Jupyter</span></div>
+      <div class="stage"><b>2</b>Models<span>.joblib bundles</span></div>
+      <div class="stage"><b>3</b>FastAPI<span>/predict /explain /compare /fairness</span></div>
+      <div class="stage"><b>4</b>Database<span>SQLite or PostgreSQL</span></div>
+      <div class="stage"><b>5</b>Apps<span>Streamlit + PWA</span></div>
+    </div>
+    <div class="shots">
+      <div class="shot"><img src="site/u10_fair_vs_unfair_app.jpg" alt="Streamlit page comparing the unfair and fair model for the same patient" loading="lazy"><div><b>Fair vs unfair</b><span>Same patient, two models, side by side with SHAP</span></div></div>
+      <div class="shot"><img src="site/u10_pwa.jpg" alt="Installable progressive web app comparing two models" loading="lazy"><div><b>Installable PWA</b><span>Works on phone or desktop through the API</span></div></div>
+      <div class="shot"><img src="site/u10_api_docs.jpg" alt="FastAPI interactive documentation" loading="lazy"><div><b>REST API</b><span>Every prediction is saved in the database</span></div></div>
+      <div class="shot"><img src="site/06_explainability_uci.jpg" alt="Explainability page with SHAP and LIME" loading="lazy"><div><b>Explainability</b><span>SHAP and LIME for any patient</span></div></div>
+    </div>
   </div>
 </section>
 

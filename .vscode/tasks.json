@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Start FairCKD (database + API + app + PWA)", "type": "shell", "command": "cmd /c start.bat", "problemMatcher": [] },
+    { "label": "2. Open website (offline)", "type": "shell", "command": "cmd /c start \"\" docs\\index.html", "problemMatcher": [] },
+    { "label": "3. Run all tests", "type": "shell", "command": "cmd /c \"call scripts\\py.bat -m pytest tests -q\"", "problemMatcher": [], "group": "test" },
+    { "label": "4. Re-run all notebooks", "type": "shell", "command": "cmd /c \"call scripts\\py.bat scripts\\make_notebooks.py\"", "problemMatcher": [] }
+  ]
+}

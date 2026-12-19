@@ -189,6 +189,24 @@ Each experiment folder in `results/` contains `report.pdf` (full fairness-audit 
 Single configuration: `python main.py --dataset nhanes --attribute "Sex" --features screening --repeats 3`
 List options: `python main.py --list`
 
+## 7. Upgrade-10: proposed model, 2021-23 validation and system
+
+| What | Where |
+|---|---|
+| Research notebooks 01-05 (EDA, baselines, **proposed model - runs live in ~30 s**, evaluation, SHAP + ablation) | `notebooks/` (rebuild: `python scripts/make_notebooks.py`) |
+| FairCKD model: Optuna-tuned XGBoost + Reweighing + deterministic group thresholds; stacking; ExpGrad | `fairckd/proposed.py`, saved models in `models/upgrade10/` |
+| NHANES 2021-23 external cohort (CDC bridging equations) | `fairckd/nhanes2021.py`, `data/nhanes_ckd_2021.csv` |
+| Statistics: confusion matrix, group AUC + bootstrap CI, McNemar, error analysis | `fairckd/stats.py` |
+| Evaluation of 8 settings (ablation, timing, external) | `python scripts/run_upgrade10.py --all --repeats 5` → `results/upgrade10/` |
+| REST API (FastAPI) + prediction database (SQLite / PostgreSQL) | `api/`, docs at http://localhost:8000/docs, DBeaver: `docs/DBEAVER.md` |
+| Fair vs unfair page, installable PWA, offline website | `app/views/fair_vs_unfair.py`, `pwa/`, http://localhost:8000/website/ |
+| Postman, JMeter, Lighthouse, load test, GitHub CI | `testing/`, `.github/workflows/ci.yml` |
+| Paper figures/tables (300 dpi, Excel) + decision curve | `python scripts/make_paper_assets.py` |
+
+**Start everything:** `start.bat` (database + API + app + PWA). **New laptop:** `setup_new_laptop.bat` (exact versions from `requirements-lock.txt`, checks/rebuilds models, runs tests) - see `docs/PENDRIVE_SETUP.md`. **Demo order:** `docs/DEMO_CHECKLIST.md`. VS Code tasks: Ctrl+Shift+P → Run Task.
+
+Preliminary results (1 CV repeat), NHANES race/ethnicity: equalized-odds gap 0.279 → 0.145 with FairCKD (balanced accuracy 0.732 → 0.718); on NHANES 2021-23 the age-group gap fell from 0.442 to 0.124.
+
 ---
 
 *Research prototype, not a medical device; predictions must be confirmed by a clinician.*

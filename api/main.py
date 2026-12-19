@@ -200,3 +200,7 @@ def predictions(limit: int = Query(20, ge=1, le=500)):
 PWA = ROOT / "pwa"
 if PWA.exists():
     app.mount("/app", StaticFiles(directory=PWA, html=True), name="pwa")
+
+SITE = ROOT / "docs"
+if (SITE / "index.html").exists():   # project website (offline copy), e.g. for VS Code's Simple Browser
+    app.mount("/website", StaticFiles(directory=SITE, html=True), name="website")

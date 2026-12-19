@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "FairCKD API",
+    "description": "Functional tests of the FairCKD REST API. Start the API first (start.bat or: python -m uvicorn api.main:app --port 8000). Run in Postman (Run collection) or with Newman: newman run testing/postman/FairCKD.postman_collection.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "base", "value": "http://localhost:8000"}],
+  "item": [
+    {
+      "name": "Health",
+      "request": {"method": "GET", "url": "{{base}}/health"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('ok', () => pm.expect(pm.response.json().status).to.eql('ok'));",
+        "pm.test('fast', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+      ]}}]
+    },
+    {
+      "name": "Configs",
+      "request": {"method": "GET", "url": "{{base}}/configs"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('two datasets', () => pm.expect(pm.response.json().map(c => c.dataset)).to.include.members(['uci','nhanes']));"
+      ]}}]
+    },
+    {
+      "name": "Predict - fair model (NHANES, race/ethnicity)",
+      "request": {
+        "method": "POST", "url": "{{base}}/predict",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"dataset\":\"nhanes\",\"feature_set\":\"routine\",\"attribute\":\"Race/ethnicity\",\"group\":\"Non-Hispanic Black\",\"patient_id\":\"POSTMAN-1\",\"values\":{\"age\":67,\"female\":1,\"sbp\":150,\"dbp\":85,\"htn\":1,\"dm\":1,\"bmi\":31,\"glucose\":160,\"bun\":28,\"albumin_serum\":3.9,\"uric_acid\":7.1,\"sodium\":139,\"potassium\":4.6,\"hemo\":11.8,\"wbc\":7.2,\"rbc\":4.1,\"hct\":36}}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('probability in [0,1]', () => pm.expect(j.probability).to.be.within(0, 1));",
+        "pm.test('fair model used', () => pm.expect(j.kind).to.eql('fair'));",
+        "pm.test('saved to database', () => pm.expect(j.prediction_id).to.be.a('number'));",
+        "pm.collectionVariables.set('last_id', j.prediction_id);"
+      ]}}]
+    },
+    {
+      "name": "Explain - SHAP factors",
+      "request": {
+        "method": "POST", "url": "{{base}}/explain",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"dataset\":\"uci\",\"feature_set\":\"full\",\"attribute\":\"Age group\",\"save\":false,\"values\":{\"age\":62,\"bp\":90,\"sg\":1.01,\"al\":3,\"su\":1,\"bgr\":210,\"bu\":90,\"sc\":5.2,\"hemo\":8.9,\"htn\":1,\"dm\":1}}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('has factors', () => pm.expect(pm.response.json().top_factors.length).to.be.above(3));"
+      ]}}]
+    },
+    {
+      "name": "Compare - unfair vs fair",
+      "request": {
+        "method": "POST", "url": "{{base}}/compare",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"dataset\":\"uci\",\"feature_set\":\"full\",\"attribute\":\"Age group\",\"save\":false,\"values\":{\"age\":45,\"bp\":80,\"sc\":1.4,\"hemo\":12.5}}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('both models', () => pm.expect(pm.response.json()).to.have.keys('unfair','fair'));"
+      ]}}]
+    },
+    {
+      "name": "Fairness report",
+      "request": {"method": "GET", "url": "{{base}}/fairness?dataset=nhanes&feature_set=routine&attribute=Race%2Fethnicity"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200 or 404 before evaluation', () => pm.expect([200, 404]).to.include(pm.response.code));"
+      ]}}]
+    },
+    {
+      "name": "Stored predictions",
+      "request": {"method": "GET", "url": "{{base}}/predictions?limit=5"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('latest is ours', () => pm.expect(pm.response.json()[0].id).to.eql(pm.collectionVariables.get('last_id')));"
+      ]}}]
+    },
+    {
+      "name": "Invalid input is rejected (422)",
+      "request": {
+        "method": "POST", "url": "{{base}}/predict",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"dataset\":\"uci\",\"feature_set\":\"full\",\"attribute\":\"Age group\",\"values\":{\"not_a_feature\":1}}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": ["pm.test('422', () => pm.response.to.have.status(422));"]}}]
+    }
+  ]
+}

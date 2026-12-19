@@ -21,3 +21,5 @@ Thumbs.db
 data/nhanes_2021/
 data/fairckd.db
 results/upgrade10/logs/
+.venv/
+models/upgrade10/notebook_demo/
