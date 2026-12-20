@@ -64,7 +64,7 @@ def fig_pipeline(nh):
     ax = fig.add_axes([0, 0.42, 1, 0.58]); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 3.2)
     boxes = [(0.1, "Training fold\n(X, y, A)", "NHANES 2017-18\nstratified by y × A", C["sky"]),
              (2.1, "Reweighing", r"$w(a,y)=\dfrac{P(a)P(y)}{P(a,y)}$", C["green"]),
-             (4.1, "Optuna (TPE)", "inner 3-fold CV\n" + r"max $BA-\lambda\,EOdds$", C["orange"]),
+             (4.1, "Optuna (TPE)", "inner 3-fold CV\n" + r"max $BA$ (weighted data)", C["orange"]),
              (6.1, "Out-of-fold\nscores $s_i$", "5-fold cross_val_predict\n(no test data)", C["purple"]),
              (8.1, "Group\nthresholds", r"$t_a=\max\{t: TPR_a(t)\geq TPR^{*}\}$", C["red"])]
     for x, h, s, col in boxes:
@@ -283,24 +283,27 @@ def fig_dca(nh, nh21):
 
 # ------------------------------------------------------------------------------------------------ Fig: deployment
 def fig_deploy():
-    fig = plt.figure(figsize=(7.2, 6.4))
-    ax = fig.add_axes([0, .73, 1, .25]); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0.35, 2.4)
+    fig = plt.figure(figsize=(7.2, 8.6))
+    ax = fig.add_axes([0, .815, 1, .18]); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0.35, 2.4)
     items = [(0.1, "Notebooks\n01-05", "research\npipeline", C["sky"]), (2.1, "Model bundles", ".joblib\n(4 kinds × 8)", C["green"]),
              (4.1, "FastAPI", "/predict /explain\n/compare /fairness", C["orange"]),
              (6.1, "Database", "SQLite / PostgreSQL\npredictions table", C["purple"]),
-             (8.1, "Clients", "Streamlit app\n+ installable PWA", C["blue"])]
-    for x, h, s, col in items:
+             (8.1, "Clients", "website, Streamlit\napp, installable PWA", C["blue"])]
+    for x, h, s_, col in items:
         ax.add_patch(FancyBboxPatch((x, .45), 1.75, 1.5, boxstyle="round,pad=0.04,rounding_size=0.12", fc=col,
                                     alpha=.16, ec=col, lw=1.4))
         ax.text(x + .875, 1.5, h, ha="center", va="center", fontweight="bold", fontsize=8.6)
-        ax.text(x + .875, .85, s, ha="center", va="center", fontsize=7.2)
+        ax.text(x + .875, .85, s_, ha="center", va="center", fontsize=7.2)
     for x in (1.87, 3.87, 5.87, 7.87):
         ax.add_patch(FancyArrowPatch((x, 1.2), (x + .21, 1.2), arrowstyle="-|>", mutation_scale=11, lw=1.2))
     ax.text(0.05, 2.35, "(a)", fontsize=11, fontweight="bold", va="top")
-    for (box, src, crop, L) in (([0.0, 0.0, .52, .71], "fair_vs_unfair_app.png", (380, 1085, 1325, 1900), "b"),
-                                ([0.53, 0.12, .47, .58], "pwa.png", (66, 790, 1134, 1270), "c")):
+    for (box, src, crop, L) in (([0.12, .43, .76, .37], "website.png", (150, 0, 1290, 790), "b"),
+                                ([0.0, 0.0, .52, .41], "fair_vs_unfair_app.png", (380, 1085, 1325, 1900), "c"),
+                                ([0.53, 0.06, .47, .33], "pwa.png", (66, 790, 1134, 1270), "d")):
         a = fig.add_axes(box); a.axis("off")
         a.imshow(Image.open(SHOTS / src).convert("RGB").crop(crop))
+        if src == "website.png":
+            a.add_patch(plt.Rectangle((0, 0), 1, 1, transform=a.transAxes, fill=False, ec="#BBBBBB", lw=.8))
         a.text(0, 1.01, f"({L})", transform=a.transAxes, fontsize=11, fontweight="bold", va="bottom")
     save(fig, "Q1_Fig14_deployment")
 
@@ -356,6 +359,10 @@ def supp(nh, nh21):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--deploy" in sys.argv:          # only the deployment figure (no model loading)
+        fig_deploy(); sys.exit()
+    if "--pipeline" in sys.argv:        # only the FairCKD pipeline figure
+        fig_pipeline(load("nhanes")); sys.exit()
     nh, nh21 = load("nhanes"), load_nhanes_2021()
     fig_pipeline(nh); fig_confusion(); fig_roc(); fig_ablation(); fig_dumbbell(); fig_heatmap()
     dca = fig_dca(nh, nh21); fig_deploy(); supp(nh, nh21)

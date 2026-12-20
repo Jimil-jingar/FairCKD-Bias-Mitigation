@@ -283,7 +283,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
         </tbody>
       </table>
     </div>
-    <p class="note">Gap = Equalized Odds difference (lower is fairer). Cross-validation on NHANES 2017-18 (5,063 adults), then external test on NHANES 2021-23 (5,552 adults). Preliminary: one CV repeat; the final run uses five. For age-based groups the gap falls sharply but balanced accuracy drops by about 9 points, because CKD is far more common in older adults: a fairness-accuracy trade-off, reported as such. For income, where the gap was already small, FairCKD brings no gain.</p>
+    <p class="note">Gap = Equalized Odds difference (lower is fairer). Cross-validation on NHANES 2017-18 (5,063 adults), then external test on NHANES 2021-23 (5,552 adults). Stratified 5-fold cross-validation, with all tuning and thresholds learned inside each training fold. For age-based groups the gap falls sharply but balanced accuracy drops by about 9 points, because CKD is far more common in older adults: a fairness-accuracy trade-off, reported as such. For income, where the gap was already small, FairCKD brings no gain.</p>
     <div class="two" style="margin-top:22px">
       <figure class="figure"><img src="site/u10_fairckd_vs_unfair.jpg" alt="Bar charts comparing unfair and FairCKD models on fairness gap and balanced accuracy, in cross-validation and on NHANES 2021-23" loading="lazy"><figcaption>Unfair vs FairCKD, in cross-validation and on the 2021-23 cohort.</figcaption></figure>
       <figure class="figure"><img src="site/u10_ablation.jpg" alt="Ablation chart showing the effect of removing each FairCKD component" loading="lazy"><figcaption>Ablation (race/ethnicity): what each component contributes.</figcaption></figure>
